@@ -4,6 +4,7 @@ namespace App\Livewire\ClientReceipts;
 
 use App\Models\Project;
 use App\Services\CalculationService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,7 +21,7 @@ class ProjectIndex extends Component
         $this->project = $project;
     }
 
-    public function render(CalculationService $calc)
+    public function render(CalculationService $calc): View
     {
         return view('livewire.client-receipts.project-index', [
             'summary' => $calc->projectClientMoneySummary($this->project),

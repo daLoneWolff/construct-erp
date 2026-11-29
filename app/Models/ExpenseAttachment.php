@@ -28,6 +28,7 @@ class ExpenseAttachment extends Model
         ];
     }
 
+    /** @return Attribute<non-falsy-string, never> */
     public function sizeLabel(): Attribute
     {
         return Attribute::get(fn (): string => DecimalFormat::format($this->size_bytes / 1024, 1).' KB');

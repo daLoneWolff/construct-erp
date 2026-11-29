@@ -10,6 +10,7 @@ use App\Models\RunningBill;
 use App\Services\CalculationService;
 use App\Support\Npr;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -53,7 +54,8 @@ class Form extends Component
             $this->method = $clientReceipt->method->value;
             $this->referenceNo = (string) ($clientReceipt->reference_no ?? '');
             $this->note = (string) ($clientReceipt->note ?? '');
-            $this->project = $clientReceipt->project;
+            $loadedProject = $clientReceipt->project;
+            $this->project = $loadedProject instanceof Project ? $loadedProject : null;
         } elseif ($project !== null) {
             $this->projectId = (string) $project->id;
             $this->receivedOn = today()->toDateString();
@@ -66,7 +68,8 @@ class Form extends Component
             $bill = RunningBill::query()->find((int) $runningBillId);
             if ($bill !== null) {
                 $this->projectId = (string) $bill->project_id;
-                $this->project = $bill->project;
+                $loadedProject = $bill->project;
+                $this->project = $loadedProject instanceof Project ? $loadedProject : null;
                 $this->runningBillId = (string) $bill->id;
                 if ($this->type === 'advance') {
                     $this->type = ClientReceiptType::RunningBill->value;
@@ -141,7 +144,9 @@ class Form extends Component
         $attributes = [
             'project_id' => $project->id,
             'running_bill_id' => $runningBill?->id,
-            'receipt_no' => $this->receipt?->receipt_no ?? $calc->nextClientReceiptNo(Carbon::parse($this->receivedOn)),
+            'receipt_no' => $this->receipt !== null
+                ? $this->receipt->receipt_no
+                : $calc->nextClientReceiptNo(Carbon::parse($this->receivedOn)),
             'received_on' => $this->receivedOn,
             'amount_paisa' => $amountPaisa,
             'type' => $this->type,
@@ -163,7 +168,7 @@ class Form extends Component
         $this->redirect(route('client-receipts.show', $receipt), navigate: true);
     }
 
-    public function render(CalculationService $calc)
+    public function render(CalculationService $calc): View
     {
         $selectedProject = $this->projectId !== ''
             ? Project::query()->find((int) $this->projectId)

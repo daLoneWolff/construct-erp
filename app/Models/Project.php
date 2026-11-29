@@ -93,6 +93,7 @@ class Project extends Model
         return $this->hasMany(ContractorPayment::class);
     }
 
+    /** @return HasMany<ClientReceipt, $this> */
     public function clientReceipts(): HasMany
     {
         return $this->hasMany(ClientReceipt::class);

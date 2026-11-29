@@ -85,12 +85,6 @@ parameters:
 			path: app/Livewire/Boq/Index.php
 
 		-
-			message: '#^Method App\\Livewire\\Contractors\\Form\:\:render\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Livewire/Contractors/Form.php
-
-		-
 			message: '#^Method App\\Livewire\\Contractors\\Index\:\:render\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -365,36 +359,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 2
 			path: app/Livewire/Milestones/Index.php
-
-		-
-			message: '#^Method App\\Livewire\\Payments\\Form\:\:render\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Livewire/Payments/Form.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>contractor" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Livewire/Payments/Form.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>contractor_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Livewire/Payments/Form.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>job" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Livewire/Payments/Form.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>payment_no" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Livewire/Payments/Form.php
 
 		-
 			message: '#^Method App\\Livewire\\Payments\\Index\:\:render\(\) has no return type specified\.$#'
@@ -763,30 +727,6 @@ parameters:
 			path: app/Livewire/RunningBills/Index.php
 
 		-
-			message: '#^Method App\\Livewire\\RunningBills\\Show\:\:render\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Livewire/RunningBills/Show.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\RunningBillStatus\:\:Draft will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Livewire/RunningBills/Show.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\RunningBillStatus\:\:Draft will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Livewire/RunningBills/Show.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Livewire/RunningBills/Show.php
-
-		-
 			message: '#^Method App\\Livewire\\StockLedger\\Index\:\:render\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -947,12 +887,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/BoqItem.php
-
-		-
-			message: '#^Method App\\Models\\Contractor\:\:payments\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Contractor.php
 
 		-
 			message: '#^Method App\\Models\\DailySiteReport\:\:approvedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
@@ -1355,12 +1289,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/PurchaseOrderItem.php
-
-		-
-			message: '#^Method App\\Models\\RunningBill\:\:project\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/RunningBill.php
 
 		-
 			message: '#^Method App\\Models\\StockLedger\:\:warehouse\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'

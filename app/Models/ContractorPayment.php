@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $payment_no
+ * @property int|null $project_id
+ * @property int|null $project_job_id
+ * @property int $contractor_id
  * @property int $amount_paisa
  * @property Carbon $paid_on
  * @property PaymentMethod $method

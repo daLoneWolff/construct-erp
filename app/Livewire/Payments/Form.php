@@ -10,6 +10,7 @@ use App\Models\ProjectJob;
 use App\Services\CalculationService;
 use App\Support\Npr;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -103,7 +104,8 @@ class Form extends Component
         $projectId = null;
 
         if ($this->jobId !== '') {
-            $job = $this->payment?->job ?? ProjectJob::query()->with('contractor')->findOrFail((int) $this->jobId);
+            $job = ($this->payment !== null ? $this->payment->job : null)
+                ?? ProjectJob::query()->with('contractor')->findOrFail((int) $this->jobId);
             $projectId = (int) $job->project_id;
 
             if ($this->contextContractor !== null && (int) $job->contractor_id !== (int) $this->contextContractor->id) {
@@ -127,8 +129,8 @@ class Form extends Component
             $projectId = null;
         }
 
-        $contractorId = $this->payment?->contractor_id
-            ?? $job?->contractor_id
+        $contractorId = ($this->payment !== null ? $this->payment->contractor_id : null)
+            ?? ($job !== null ? $job->contractor_id : null)
             ?? $this->contextContractor?->id;
 
         if ($contractorId === null) {
@@ -138,7 +140,9 @@ class Form extends Component
         }
 
         $attributes = [
-            'payment_no' => $this->payment?->payment_no ?? $calc->nextContractorPaymentNo(Carbon::parse($this->paidOn)),
+            'payment_no' => $this->payment !== null
+                ? $this->payment->payment_no
+                : $calc->nextContractorPaymentNo(Carbon::parse($this->paidOn)),
             'project_id' => $projectId,
             'project_job_id' => $job?->id,
             'contractor_id' => $contractorId,
@@ -162,13 +166,13 @@ class Form extends Component
         $this->redirect(route('payments.show', $payment), navigate: true);
     }
 
-    public function render(CalculationService $calc)
+    public function render(CalculationService $calc): View
     {
-        $selectedJob = $this->payment?->job
+        $selectedJob = ($this->payment !== null ? $this->payment->job : null)
             ?? ($this->jobId !== '' ? ProjectJob::query()->with(['project', 'contractor'])->find((int) $this->jobId) : null);
-        $selectedProject = $selectedJob?->project
+        $selectedProject = ($selectedJob !== null ? $selectedJob->project : null)
             ?? ($this->projectId !== '' ? Project::query()->find((int) $this->projectId) : null)
-            ?? $this->payment?->project;
+            ?? ($this->payment !== null ? $this->payment->project : null);
         $paidOn = $calc->paymentFilterDate($this->paidOn) ?? today();
 
         $jobs = collect();
@@ -209,12 +213,16 @@ class Form extends Component
             'projects' => Project::query()->orderBy('code')->get(),
             'selectedJob' => $selectedJob,
             'selectedProject' => $selectedProject,
-            'payee' => $this->payment?->contractor ?? $selectedJob?->contractor ?? $this->contextContractor,
+            'payee' => ($this->payment !== null ? $this->payment->contractor : null)
+                ?? ($selectedJob !== null ? $selectedJob->contractor : null)
+                ?? $this->contextContractor,
             'remainingPaisa' => $remainingPaisa,
             'remainingAfterPaisa' => $remainingAfterPaisa,
             'isGeneralPayment' => $isGeneralPayment,
             'methods' => PaymentMethod::cases(),
-            'paymentNo' => $this->payment?->payment_no ?? $calc->nextContractorPaymentNo($paidOn),
+            'paymentNo' => $this->payment !== null
+                ? $this->payment->payment_no
+                : $calc->nextContractorPaymentNo($paidOn),
             'contextContractor' => $this->contextContractor,
         ]);
     }

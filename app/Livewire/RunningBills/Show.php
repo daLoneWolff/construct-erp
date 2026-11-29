@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\RunningBill;
 use App\Services\CalculationService;
 use App\Support\NumberToWords;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -102,7 +103,7 @@ class Show extends Component
         session()->flash('success', __('Running bill marked as paid.'));
     }
 
-    public function render(CalculationService $calc)
+    public function render(CalculationService $calc): View
     {
         $project = $this->bill->project;
         $totals = $calc->runningBillTotals(

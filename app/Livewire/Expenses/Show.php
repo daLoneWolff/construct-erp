@@ -3,6 +3,7 @@
 namespace App\Livewire\Expenses;
 
 use App\Models\Expense;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -27,7 +28,7 @@ class Show extends Component
         $this->redirect(route('expenses.index'), navigate: true);
     }
 
-    public function render()
+    public function render(): View
     {
         $this->expense->loadMissing(['creator', 'attachments']);
 

@@ -9,6 +9,7 @@ use App\Models\ExpenseAttachment;
 use App\Services\CalculationService;
 use App\Support\Npr;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -148,15 +149,17 @@ class Form extends Component
         $this->redirect(route('expenses.show', $expense), navigate: true);
     }
 
-    public function render()
+    public function render(): View
     {
-        $this->expense?->loadMissing('attachments');
+        if ($this->expense !== null) {
+            $this->expense->loadMissing('attachments');
+        }
 
         return view('livewire.expenses.form', [
             'isEdit' => $this->expense !== null,
             'categories' => ExpenseCategory::cases(),
             'methods' => PaymentMethod::cases(),
-            'existingAttachments' => $this->expense?->attachments ?? collect(),
+            'existingAttachments' => $this->expense !== null ? $this->expense->attachments : collect(),
         ]);
     }
 }

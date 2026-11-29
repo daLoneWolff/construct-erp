@@ -36,11 +36,13 @@ class Contractor extends Model
         return $this->hasMany(ProjectJob::class);
     }
 
+    /** @return HasMany<ContractorPayment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(ContractorPayment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

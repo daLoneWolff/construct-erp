@@ -103,7 +103,7 @@ trait ProjectForm
         $total = 0.0;
 
         foreach ($this->partners as $index => $partner) {
-            $name = trim((string) ($partner['name'] ?? ''));
+            $name = trim((string) $partner['name']);
             $key = mb_strtolower($name);
 
             if ($name !== '' && isset($names[$key])) {
@@ -111,7 +111,7 @@ trait ProjectForm
             }
             $names[$key] = true;
 
-            $total += (float) ($partner['share_percent'] ?? 0);
+            $total += (float) $partner['share_percent'];
         }
 
         if (round($total, 2) !== 100.0) {
@@ -123,8 +123,8 @@ trait ProjectForm
     protected function normalizedPartners(): array
     {
         return array_values(array_map(fn (array $partner): array => [
-            'name' => trim((string) ($partner['name'] ?? '')),
-            'share_percent' => number_format((float) ($partner['share_percent'] ?? 0), 2, '.', ''),
+            'name' => trim((string) $partner['name']),
+            'share_percent' => number_format((float) $partner['share_percent'], 2, '.', ''),
         ], $this->partners));
     }
 

@@ -9,6 +9,7 @@ use App\Models\Contractor;
 use App\Models\User;
 use App\Rules\Pan;
 use App\Services\TenantService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -84,6 +85,7 @@ class Form extends Component
         ];
 
         $linkedUser = $this->contractor?->user;
+        $linkedUser = $linkedUser instanceof User ? $linkedUser : null;
 
         if ($this->enable_portal_access) {
             $passwordRules = $linkedUser
@@ -96,7 +98,7 @@ class Form extends Component
         $this->validate($rules);
 
         if ($this->enable_portal_access) {
-            $this->validatePortalEmail($company->id, $linkedUser?->id);
+            $this->validatePortalEmail($company->id, $linkedUser->id ?? null);
             if ($this->getErrorBag()->isNotEmpty()) {
                 throw ValidationException::withMessages($this->getErrorBag()->toArray());
             }
@@ -242,7 +244,7 @@ class Form extends Component
         }
     }
 
-    public function render()
+    public function render(): View
     {
         $linkedUser = $this->contractor?->user;
 

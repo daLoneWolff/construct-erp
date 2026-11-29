@@ -3,6 +3,7 @@
 namespace App\Livewire\ClientReceipts;
 
 use App\Models\ClientReceipt;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -28,7 +29,7 @@ class Show extends Component
         $this->redirect(route('projects.client-receipts', $project), navigate: true);
     }
 
-    public function render()
+    public function render(): View
     {
         $this->clientReceipt->loadMissing(['project', 'runningBill', 'creator']);
 

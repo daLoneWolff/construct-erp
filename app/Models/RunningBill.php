@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property RunningBillStatus $status
+ */
 class RunningBill extends Model
 {
     use BelongsToCompany;
@@ -41,11 +44,13 @@ class RunningBill extends Model
         ];
     }
 
+    /** @return BelongsTo<Project, $this> */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** @return HasMany<ClientReceipt, $this> */
     public function clientReceipts(): HasMany
     {
         return $this->hasMany(ClientReceipt::class);

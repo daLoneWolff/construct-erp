@@ -4,6 +4,7 @@ namespace App\Livewire\Expenses;
 
 use App\Enums\ExpenseCategory;
 use App\Services\CalculationService;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -26,7 +27,7 @@ class Index extends Component
         }
     }
 
-    public function render(CalculationService $calc)
+    public function render(CalculationService $calc): View
     {
         $category = $this->category === '' ? null : $this->category;
 

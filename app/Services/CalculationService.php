@@ -664,7 +664,15 @@ class CalculationService
             $diff = $base - $sum;
             if ($diff !== 0 && $allocated !== []) {
                 $lastIndex = count($allocated) - 1;
-                $allocated[$lastIndex][$key] += $diff;
+                $last = $allocated[$lastIndex];
+                $allocated[$lastIndex] = [
+                    'name' => $last['name'],
+                    'share_percent' => $last['share_percent'],
+                    'work_paisa' => $last['work_paisa'] + ($key === 'work_paisa' ? $diff : 0),
+                    'billing_paisa' => $last['billing_paisa'] + ($key === 'billing_paisa' ? $diff : 0),
+                    'cost_paisa' => $last['cost_paisa'] + ($key === 'cost_paisa' ? $diff : 0),
+                    'profit_paisa' => $last['profit_paisa'] + ($key === 'profit_paisa' ? $diff : 0),
+                ];
             }
         }
 
@@ -1585,6 +1593,9 @@ class CalculationService
         return $this->parseReportDate($value);
     }
 
+    /**
+     * @return LengthAwarePaginator<int, ClientReceipt>
+     */
     public function filteredClientReceipts(
         ?int $projectId = null,
         ?string $from = null,
@@ -1626,6 +1637,9 @@ class CalculationService
         ];
     }
 
+    /**
+     * @return LengthAwarePaginator<int, Expense>
+     */
     public function filteredExpenses(
         ?string $category = null,
         ?string $from = null,
@@ -1707,9 +1721,9 @@ class CalculationService
             ->map(fn (ContractorPayment $payment): array => [
                 'payment_no' => $payment->payment_no,
                 'date' => $payment->paid_on->format('d/m/Y'),
-                'project' => $payment->project?->name ?? 'No project',
-                'job' => $payment->job?->title ?? 'General payment',
-                'contractor' => $payment->contractor?->name ?? '',
+                'project' => $payment->project !== null ? $payment->project->name : 'No project',
+                'job' => $payment->job !== null ? $payment->job->title : 'General payment',
+                'contractor' => $payment->contractor !== null ? $payment->contractor->name : '',
                 'method' => $payment->method->value,
                 'reference' => $payment->reference_no ?? '',
                 'amount_npr' => Npr::toInput($payment->amount_paisa),
@@ -2030,6 +2044,9 @@ class CalculationService
             ->when($to !== null, fn ($query) => $query->whereDate('paid_on', '<=', $to->toDateString()));
     }
 
+    /**
+     * @return Builder<ClientReceipt>
+     */
     private function filteredClientReceiptsQuery(
         ?int $projectId,
         ?CarbonInterface $from,
