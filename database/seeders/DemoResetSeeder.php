@@ -106,10 +106,10 @@ class DemoResetSeeder extends Seeder
      */
     private function removeExistingDemoWorkspace(): void
     {
-        $companyIds = DB::table('companies')
+        $companyIds = array_values(array_map(intval(...), DB::table('companies')
             ->where('is_demo', true)
             ->pluck('id')
-            ->all();
+            ->all()));
 
         $userIds = DB::table('users')
             ->where('email', self::DEMO_EMAIL)
