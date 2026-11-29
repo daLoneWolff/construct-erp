@@ -12,7 +12,11 @@
         </div>
 
         <div>
-            {{ __('Submitted by') }} {{ $report->submittedBy?->name }} ·
+            {{ __('Submitted by') }} {{ $report->submitterName() }}
+            @if ($report->projectJob)
+                <span class="text-zinc-400">·</span> {{ __('Task') }}: {{ $report->projectJob->title }}
+            @endif
+            <span class="text-zinc-400">·</span>
             {{ $report->weather }} ·
             {{ __('Manpower') }} {{ $report->manpower_total }}
         </div>
@@ -143,20 +147,28 @@
             <flux:text>{{ $report->remarks ?: __('No remarks.') }}</flux:text>
         </x-panel>
 
-        <x-panel title="{{ __('Site photos') }}">
+        <x-panel title="{{ __('Photos / files') }}">
             @forelse ($report->photos as $photo)
                 <div class="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle px-3 py-2 text-sm {{ !$loop->last ? 'mb-2' : '' }}">
                     <div class="flex items-center gap-2 min-w-0">
                         <flux:icon.photo class="size-4 shrink-0 text-zinc-400" />
-                        <span class="truncate">{{ $photo->filename }}</span>
+                        @if ($photo->hasStoredFile())
+                            <a href="{{ route('dsr.photos.show', $photo) }}" target="_blank" class="truncate text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:text-accent dark:text-zinc-100 dark:decoration-zinc-600">
+                                {{ $photo->filename }}
+                            </a>
+                        @else
+                            <span class="truncate">{{ $photo->filename }}</span>
+                        @endif
                     </div>
                     <div class="flex shrink-0 items-center gap-3 text-xs text-zinc-500">
                         <span>{{ $photo->size_label }}</span>
-                        <span class="font-mono">{{ $photo->path_mock }}</span>
+                        @unless ($photo->hasStoredFile())
+                            <span class="font-mono">{{ $photo->path_mock }}</span>
+                        @endunless
                     </div>
                 </div>
             @empty
-                <flux:text>{{ __('No photos attached.') }}</flux:text>
+                <flux:text>{{ __('No photos or files attached.') }}</flux:text>
             @endforelse
         </x-panel>
     </div>

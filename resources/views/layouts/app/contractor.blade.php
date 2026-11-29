@@ -53,6 +53,15 @@
                     >
                         {{ __('Jobs') }}
                     </flux:sidebar.item>
+
+                    <flux:sidebar.item
+                        icon="camera"
+                        :href="route('portal.dsr.index')"
+                        :current="request()->routeIs('portal.dsr.*')"
+                        wire:navigate
+                    >
+                        {{ __('Site reports') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

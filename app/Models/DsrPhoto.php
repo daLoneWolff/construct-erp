@@ -21,6 +21,7 @@ class DsrPhoto extends Model
         'size_bytes',
         'mime',
         'path_mock',
+        'path',
     ];
 
     protected function casts(): array
@@ -38,5 +39,10 @@ class DsrPhoto extends Model
     public function dailySiteReport(): BelongsTo
     {
         return $this->belongsTo(DailySiteReport::class);
+    }
+
+    public function hasStoredFile(): bool
+    {
+        return filled($this->path);
     }
 }

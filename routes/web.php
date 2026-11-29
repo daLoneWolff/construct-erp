@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BoqController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\DsrPhotoController;
 use App\Http\Controllers\ExpenseAttachmentController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PaymentExportController;
@@ -41,6 +42,8 @@ use App\Livewire\Payments\Index as PaymentIndex;
 use App\Livewire\Payments\ProjectSummary as ProjectPayments;
 use App\Livewire\Payments\Show as PaymentShow;
 use App\Livewire\Portal\Dashboard as PortalDashboard;
+use App\Livewire\Portal\Dsr\Create as PortalDsrCreate;
+use App\Livewire\Portal\Dsr\Index as PortalDsrIndex;
 use App\Livewire\Portal\Jobs as PortalJobs;
 use App\Livewire\Portal\Payments as PortalPayments;
 use App\Livewire\ProjectJobs\Form as ProjectJobForm;
@@ -157,6 +160,7 @@ Route::middleware([
             ->name('projects.boq.template');
 
         Route::get('dsr/{dsr}', DsrShow::class)->name('dsr.show');
+        Route::get('dsr/photos/{photo}', [DsrPhotoController::class, 'show'])->name('dsr.photos.show');
 
         Route::get('contractors', ContractorIndex::class)->name('contractors.index');
         Route::get('contractors/create', ContractorForm::class)->name('contractors.create');
@@ -260,6 +264,9 @@ Route::middleware([
         Route::get('/', PortalDashboard::class)->name('dashboard');
         Route::get('/payments', PortalPayments::class)->name('payments');
         Route::get('/jobs', PortalJobs::class)->name('jobs');
+        Route::get('/daily-site-reports', PortalDsrIndex::class)->name('dsr.index');
+        Route::get('/daily-site-reports/create', PortalDsrCreate::class)->name('dsr.create');
+        Route::post('/daily-site-reports/upload', [DsrPhotoController::class, 'store'])->name('dsr.upload');
     });
 });
 

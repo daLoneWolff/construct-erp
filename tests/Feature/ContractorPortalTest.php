@@ -1,19 +1,24 @@
 <?php
 
 use App\Enums\CompanyRole;
+use App\Enums\DsrStatus;
 use App\Enums\JobStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Livewire\Contractors\Form as ContractorForm;
+use App\Livewire\Portal\Dsr\Create as PortalDsrCreate;
 use App\Models\Company;
 use App\Models\CompanyUser;
 use App\Models\Contractor;
 use App\Models\ContractorPayment;
+use App\Models\DailySiteReport;
 use App\Models\Project;
 use App\Models\ProjectJob;
 use App\Models\User;
 use App\Services\CalculationService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 function contractorPortalUser(Company $company, Contractor $contractor, string $email = 'portal.contractor@test.com'): User
@@ -250,4 +255,176 @@ test('admin cannot assign portal email belonging to non-contractor user', functi
 
     $contractor->refresh();
     expect($contractor->user_id)->toBeNull();
+});
+
+test('contractor can submit daily site report for assigned task and admin sees it on project', function () {
+    Storage::fake('local');
+
+    $admin = tenantUser('admin-dsr-portal@test.com');
+    $company = $admin->currentCompany;
+
+    $project = Project::create([
+        'code' => 'PRJ-DSR-001',
+        'name' => 'DSR Project',
+        'status' => 'active',
+        'client_name' => 'Client A',
+        'contract_value_paisa' => 10000000,
+        'location_ward' => '12',
+        'location_municipality' => 'Lalitpur',
+        'location_district' => 'Lalitpur',
+        'start_date' => today()->subMonth()->toDateString(),
+        'end_date' => today()->addYear()->toDateString(),
+        'project_manager_id' => $admin->id,
+        'advance_paisa' => 0,
+    ]);
+
+    $contractor = Contractor::create(['name' => 'DSR Contractor', 'email' => 'dsr-contractor@test.com']);
+    $job = ProjectJob::create([
+        'project_id' => $project->id,
+        'contractor_id' => $contractor->id,
+        'title' => 'Foundation Work',
+        'agreed_amount_paisa' => 500000,
+        'status' => JobStatus::Todo,
+    ]);
+
+    $portalUser = contractorPortalUser($company, $contractor, 'dsr-contractor@test.com');
+    $path = "dsr-photos/{$company->id}/site.jpg";
+    Storage::disk('local')->put($path, 'fake-image');
+
+    Livewire::actingAs($portalUser)
+        ->test(PortalDsrCreate::class)
+        ->set('projectJobId', (string) $job->id)
+        ->set('reportDate', today()->toDateString())
+        ->set('weather', 'Clear')
+        ->set('remarks', 'Completed footing work.')
+        ->set('manpower', [['trade' => 'Mason', 'count' => 4, 'hours' => 8]])
+        ->set('photos', [['name' => 'site.jpg', 'size' => 102400, 'mime' => 'image/jpeg', 'path' => $path]])
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('portal.dsr.index'));
+
+    $report = DailySiteReport::query()->where('submitted_by_contractor_id', $contractor->id)->first();
+
+    expect($report)->not->toBeNull();
+    expect($report->project_id)->toBe($project->id);
+    expect($report->project_job_id)->toBe($job->id);
+    expect($report->submitted_by_employee_id)->toBeNull();
+    expect($report->status)->toBe(DsrStatus::Submitted);
+    expect($report->manpower_total)->toBe(4);
+    expect($report->photos()->count())->toBe(1);
+    expect($report->photos()->first()?->path)->toBe($path);
+
+    $this->actingAs($admin)
+        ->get(route('projects.dsr', $project))
+        ->assertOk()
+        ->assertSee('DSR Contractor')
+        ->assertSee('Foundation Work');
+
+    $photo = $report->photos()->first();
+    $this->actingAs($admin)
+        ->get(route('dsr.photos.show', $photo))
+        ->assertOk();
+
+    $this->actingAs($portalUser)
+        ->get(route('portal.dsr.index'))
+        ->assertOk()
+        ->assertSee('DSR Project')
+        ->assertSee('Foundation Work');
+});
+
+test('contractor cannot submit daily site report for unassigned task', function () {
+    $admin = tenantUser('admin-dsr-scope@test.com');
+    $company = $admin->currentCompany;
+
+    $project = Project::create([
+        'code' => 'PRJ-DSR-002',
+        'name' => 'Other DSR Project',
+        'status' => 'active',
+        'client_name' => 'Client B',
+        'contract_value_paisa' => 10000000,
+        'location_ward' => '12',
+        'location_municipality' => 'Lalitpur',
+        'location_district' => 'Lalitpur',
+        'start_date' => today()->subMonth()->toDateString(),
+        'end_date' => today()->addYear()->toDateString(),
+        'project_manager_id' => $admin->id,
+        'advance_paisa' => 0,
+    ]);
+
+    $contractorA = Contractor::create(['name' => 'Contractor A', 'email' => 'a-dsr@test.com']);
+    $contractorB = Contractor::create(['name' => 'Contractor B', 'email' => 'b-dsr@test.com']);
+
+    $jobB = ProjectJob::create([
+        'project_id' => $project->id,
+        'contractor_id' => $contractorB->id,
+        'title' => 'Other Task',
+        'agreed_amount_paisa' => 300000,
+        'status' => JobStatus::Todo,
+    ]);
+
+    $portalUser = contractorPortalUser($company, $contractorA, 'a-dsr@test.com');
+
+    Livewire::actingAs($portalUser)
+        ->test(PortalDsrCreate::class)
+        ->set('projectJobId', (string) $jobB->id)
+        ->set('reportDate', today()->toDateString())
+        ->set('weather', 'Clear')
+        ->call('save')
+        ->assertHasErrors(['projectJobId']);
+
+    expect(DailySiteReport::query()->count())->toBe(0);
+});
+test('contractor portal dsr upload stores file and rejects invalid path on submit', function () {
+    Storage::fake('local');
+
+    $admin = tenantUser('admin-dsr-upload@test.com');
+    $company = $admin->currentCompany;
+
+    $project = Project::create([
+        'code' => 'PRJ-DSR-003',
+        'name' => 'Upload Project',
+        'status' => 'active',
+        'client_name' => 'Client C',
+        'contract_value_paisa' => 10000000,
+        'location_ward' => '12',
+        'location_municipality' => 'Lalitpur',
+        'location_district' => 'Lalitpur',
+        'start_date' => today()->subMonth()->toDateString(),
+        'end_date' => today()->addYear()->toDateString(),
+        'project_manager_id' => $admin->id,
+        'advance_paisa' => 0,
+    ]);
+
+    $contractor = Contractor::create(['name' => 'Upload Contractor', 'email' => 'upload-dsr@test.com']);
+    $job = ProjectJob::create([
+        'project_id' => $project->id,
+        'contractor_id' => $contractor->id,
+        'title' => 'Upload Task',
+        'agreed_amount_paisa' => 500000,
+        'status' => JobStatus::Todo,
+    ]);
+
+    $portalUser = contractorPortalUser($company, $contractor, 'upload-dsr@test.com');
+
+    $upload = $this->actingAs($portalUser)
+        ->post(route('portal.dsr.upload'), [
+            'file' => UploadedFile::fake()->create('site.jpg', 100, 'image/jpeg'),
+        ])
+        ->assertOk()
+        ->json();
+
+    expect($upload['path'] ?? null)->toStartWith("dsr-photos/{$company->id}/");
+    Storage::disk('local')->assertExists($upload['path']);
+
+    Livewire::actingAs($portalUser)
+        ->test(PortalDsrCreate::class)
+        ->set('projectJobId', (string) $job->id)
+        ->set('reportDate', today()->toDateString())
+        ->set('weather', 'Clear')
+        ->set('manpower', [['trade' => 'Mason', 'count' => 1, 'hours' => 8]])
+        ->set('photos', [['name' => 'bad.jpg', 'size' => 10, 'mime' => 'image/jpeg', 'path' => 'dsr-photos/999/evil.jpg']])
+        ->call('save')
+        ->assertHasErrors(['photos.0.path']);
+
+    expect(DailySiteReport::query()->count())->toBe(0);
 });

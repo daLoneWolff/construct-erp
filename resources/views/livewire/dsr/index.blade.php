@@ -49,7 +49,12 @@
                                         <x-date :date="$report->report_date" />
                                     </flux:link>
                                 </flux:table.cell>
-                                <flux:table.cell>{{ $report->submittedBy?->name }}</flux:table.cell>
+                                <flux:table.cell>
+                                    <div>{{ $report->submitterName() }}</div>
+                                    @if ($report->projectJob)
+                                        <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ $report->projectJob->title }}</div>
+                                    @endif
+                                </flux:table.cell>
                                 <flux:table.cell>{{ $report->weather }}</flux:table.cell>
                                 <flux:table.cell class="text-right tabular-nums">{{ $report->manpower_total }}</flux:table.cell>
                                 <flux:table.cell>

@@ -20,8 +20,10 @@ class DailySiteReport extends Model
     protected $fillable = [
         'company_id',
         'project_id',
+        'project_job_id',
         'report_date',
         'submitted_by_employee_id',
+        'submitted_by_contractor_id',
         'weather',
         'manpower_total',
         'remarks',
@@ -45,9 +47,24 @@ class DailySiteReport extends Model
         return $this->belongsTo(Project::class);
     }
 
+    public function projectJob(): BelongsTo
+    {
+        return $this->belongsTo(ProjectJob::class);
+    }
+
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'submitted_by_employee_id');
+    }
+
+    public function submittedByContractor(): BelongsTo
+    {
+        return $this->belongsTo(Contractor::class, 'submitted_by_contractor_id');
+    }
+
+    public function submitterName(): ?string
+    {
+        return $this->submittedBy?->name ?? $this->submittedByContractor?->name;
     }
 
     public function approvedBy(): BelongsTo

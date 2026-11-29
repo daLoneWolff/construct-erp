@@ -51,7 +51,9 @@ class Show extends Component
     {
         $this->dsr->load([
             'project',
+            'projectJob',
             'submittedBy',
+            'submittedByContractor',
             'approvedBy',
             'manpower',
             'equipment.equipment',

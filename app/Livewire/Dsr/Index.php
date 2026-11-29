@@ -61,7 +61,7 @@ class Index extends Component
     public function render()
     {
         $reports = $this->project->dailySiteReports()
-            ->with('submittedBy')
+            ->with(['submittedBy', 'submittedByContractor', 'projectJob'])
             ->orderByDesc('report_date')
             ->paginate(25);
 
