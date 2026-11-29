@@ -99,6 +99,7 @@ class Project extends Model
         return $this->hasMany(ClientReceipt::class);
     }
 
+    /** @return HasMany<DailySiteReport, $this> */
     public function dailySiteReports(): HasMany
     {
         return $this->hasMany(DailySiteReport::class);

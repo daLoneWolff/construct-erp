@@ -103,30 +103,6 @@ parameters:
 			path: app/Livewire/Documents/Index.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:equipment\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Dsr/Create.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:manpower\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Dsr/Create.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:materials\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Dsr/Create.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:photos\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Dsr/Create.php
-
-		-
 			message: '#^Method App\\Livewire\\Dsr\\Create\:\:blankManpower\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -193,18 +169,6 @@ parameters:
 			path: app/Livewire/Dsr/Create.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$report_date\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Livewire/Dsr/Index.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Dsr/Index.php
-
-		-
 			message: '#^Method App\\Livewire\\Dsr\\Index\:\:render\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -213,18 +177,6 @@ parameters:
 		-
 			message: '#^Method App\\Livewire\\Dsr\\Show\:\:render\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Livewire/Dsr/Show.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\DsrStatus\:\:Submitted will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Livewire/Dsr/Show.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: app/Livewire/Dsr/Show.php
 
@@ -889,48 +841,6 @@ parameters:
 			path: app/Models/BoqItem.php
 
 		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:approvedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:equipment\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:manpower\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:materials\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:photos\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:project\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
-			message: '#^Method App\\Models\\DailySiteReport\:\:submittedBy\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DailySiteReport.php
-
-		-
 			message: '#^Method App\\Models\\Document\:\:project\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -977,12 +887,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/DsrMaterial.php
-
-		-
-			message: '#^Method App\\Models\\DsrPhoto\:\:dailySiteReport\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/DsrPhoto.php
 
 		-
 			message: '#^Method App\\Models\\DsrPhoto\:\:sizeLabel\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
@@ -1166,12 +1070,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\Project\:\:boqHeaders\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Project.php
-
-		-
-			message: '#^Method App\\Models\\Project\:\:dailySiteReports\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/Project.php

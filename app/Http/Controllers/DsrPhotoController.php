@@ -15,7 +15,7 @@ class DsrPhotoController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
-        abort_unless($user && $user->isContractor(), 403);
+        abort_unless($user !== null && $user->isContractor(), 403);
 
         $contractor = Contractor::query()->where('user_id', $user->id)->firstOrFail();
 
@@ -24,7 +24,7 @@ class DsrPhotoController extends Controller
         ]);
 
         $file = $validated['file'];
-        $companyId = (int) $contractor->company_id;
+        $companyId = $contractor->company_id;
         $name = $file->getClientOriginalName();
         $extension = $file->getClientOriginalExtension() ?: 'bin';
         $path = $file->storeAs(
@@ -44,19 +44,19 @@ class DsrPhotoController extends Controller
     public function show(Request $request, DsrPhoto $photo): StreamedResponse
     {
         $user = $request->user();
-        abort_unless($user, 403);
+        abort_unless($user !== null, 403);
 
         $report = $photo->dailySiteReport()->firstOrFail();
 
         if ($user->isContractor()) {
             $contractor = Contractor::query()->where('user_id', $user->id)->first();
-            abort_unless($contractor && (int) $report->submitted_by_contractor_id === (int) $contractor->id, 403);
+            abort_unless($contractor !== null && $report->submitted_by_contractor_id === $contractor->id, 403);
         }
 
-        abort_unless($photo->hasStoredFile(), 404);
-        abort_unless(Storage::disk('local')->exists($photo->path), 404);
+        $path = $photo->path;
+        abort_unless($path !== null && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($photo->path, $photo->filename, [
+        return Storage::disk('local')->response($path, $photo->filename, [
             'Content-Type' => $photo->mime ?: 'application/octet-stream',
         ]);
     }

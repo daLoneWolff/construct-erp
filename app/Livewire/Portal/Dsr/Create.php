@@ -7,6 +7,7 @@ use App\Models\Contractor;
 use App\Models\DsrManpower;
 use App\Models\ProjectJob;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -63,11 +64,11 @@ class Create extends Component
     public function save(): void
     {
         $contractor = $this->contractor();
-        abort_unless($contractor, 403);
+        abort_unless($contractor !== null, 403);
 
         $this->manpower = array_values(array_filter(
             $this->manpower,
-            fn ($row) => (int) ($row['count'] ?? 0) > 0
+            fn (array $row): bool => (int) $row['count'] > 0
         ));
 
         $this->photos = array_slice($this->photos, 0, 8);
@@ -94,8 +95,8 @@ class Create extends Component
         ]);
 
         foreach ($this->photos as $index => $photo) {
-            $path = (string) ($photo['path'] ?? '');
-            $expectedPrefix = 'dsr-photos/'.((int) $contractor->company_id).'/';
+            $path = $photo['path'];
+            $expectedPrefix = 'dsr-photos/'.$contractor->company_id.'/';
 
             if (! str_starts_with($path, $expectedPrefix) || str_contains($path, '..') || ! Storage::disk('local')->exists($path)) {
                 $this->addError("photos.{$index}.path", __('Uploaded file is invalid. Please upload again.'));
@@ -168,7 +169,10 @@ class Create extends Component
         ]);
     }
 
-    private function assignedJobs(Contractor $contractor)
+    /**
+     * @return Builder<ProjectJob>
+     */
+    private function assignedJobs(Contractor $contractor): Builder
     {
         return ProjectJob::query()
             ->where('contractor_id', $contractor->id)
