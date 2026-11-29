@@ -134,6 +134,8 @@ class DemoResetSeeder extends Seeder
         }
 
         if ($companyIds !== []) {
+            $this->deleteDemoCompanyRows($companyIds);
+
             DB::table('companies')->whereIn('id', $companyIds)->delete();
         }
 
@@ -142,6 +144,22 @@ class DemoResetSeeder extends Seeder
         if ($userIds !== []) {
             DB::table('users')->whereIn('id', $userIds)->delete();
         }
+    }
+
+    /**
+     * SQLite enforces FK checks during company cascades. Remove demo-owned rows
+     * explicitly before deleting the company so NO ACTION / RESTRICT relations
+     * inside the tenant graph cannot block the cascade.
+     *
+     * @param  list<int>  $companyIds
+     */
+    private function deleteDemoCompanyRows(array $companyIds): void
+    {
+        foreach (array_reverse(self::TENANT_TABLES) as $table) {
+            DB::table($table)->whereIn('company_id', $companyIds)->delete();
+        }
+
+        DB::table('company_user')->whereIn('company_id', $companyIds)->delete();
     }
 
     /**
