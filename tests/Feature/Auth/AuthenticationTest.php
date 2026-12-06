@@ -18,22 +18,24 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_login_hides_local_demo_credentials_when_demo_mode_is_disabled(): void
+    public function test_login_hides_demo_access_when_demo_mode_is_disabled(): void
     {
         config()->set('demo.reset_enabled', false);
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertDontSee('admin@ranta.test');
+            ->assertDontSee('admin@ranta.test')
+            ->assertDontSee('View demo');
     }
 
-    public function test_login_shows_local_demo_credentials_in_demo_mode(): void
+    public function test_login_shows_view_demo_action_in_demo_mode(): void
     {
         config()->set('demo.reset_enabled', true);
 
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('admin@ranta.test');
+            ->assertSee('View demo')
+            ->assertDontSee('admin@ranta.test');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
