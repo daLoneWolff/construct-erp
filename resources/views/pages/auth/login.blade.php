@@ -58,11 +58,12 @@
         @endif
 
         @if (config('demo.reset_enabled'))
-            <flux:callout variant="secondary" icon="information-circle" :heading="__('Local demo account')">
-                <flux:text class="text-sm">
-                    {{ __('The bundled fictional demo can still be opened with admin@ranta.test / password.') }}
-                </flux:text>
-            </flux:callout>
+            <form method="POST" action="{{ route('demo.view') }}">
+                @csrf
+                <flux:button type="submit" variant="outline" class="w-full" data-test="view-demo-button">
+                    {{ __('View demo') }}
+                </flux:button>
+            </form>
         @endif
     </div>
 </x-layouts::auth>

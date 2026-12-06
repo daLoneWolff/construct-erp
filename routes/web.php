@@ -97,6 +97,10 @@ Route::middleware('guest')->group(function () {
         ->name('auth.google.redirect');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
         ->name('auth.google.callback');
+
+    Route::post('demo/view', [DemoController::class, 'view'])
+        ->middleware('throttle:10,1')
+        ->name('demo.view');
 });
 
 /*

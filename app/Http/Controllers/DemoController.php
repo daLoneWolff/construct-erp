@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CompanyRole;
+use App\Models\Company;
 use App\Models\User;
 use Database\Seeders\DemoResetSeeder;
 use Illuminate\Http\RedirectResponse;
@@ -11,6 +13,46 @@ use Illuminate\Support\Facades\Auth;
 
 class DemoController extends Controller
 {
+    /**
+     * Log into the fictional seeded demo workspace without a password.
+     * Gated to the demo company only.
+     */
+    public function view(Request $request): RedirectResponse
+    {
+        abort_unless(config('demo.reset_enabled'), 404);
+
+        $company = Company::query()->where('is_demo', true)->first();
+        abort_unless($company !== null, 404);
+
+        $user = null;
+
+        if ($company->owner_user_id !== null) {
+            $owner = User::query()->find($company->owner_user_id);
+
+            if ($owner !== null && $owner->companies()->whereKey($company->id)->exists()) {
+                $user = $owner;
+            }
+        }
+
+        if ($user === null) {
+            $user = $company->members()
+                ->wherePivotIn('role', [CompanyRole::Owner->value, CompanyRole::Admin->value])
+                ->orderBy('users.id')
+                ->first();
+        }
+
+        abort_unless($user instanceof User, 404);
+
+        if ($user->current_company_id !== $company->id) {
+            $user->forceFill(['current_company_id' => $company->id])->save();
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
     /**
      * Re-run the demo seeder in place. Admin only, gated by config.
      */
