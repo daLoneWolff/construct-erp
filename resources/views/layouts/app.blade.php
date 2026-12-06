@@ -6,19 +6,6 @@
         </flux:text>
 
         <flux:spacer />
-
-        @if (config('demo.reset_enabled') && auth()->user()?->currentCompany?->is_demo)
-            <form
-                method="POST"
-                action="{{ route('demo.reset') }}"
-                onsubmit="return confirm('Reset all demo data back to the seeded state?');"
-            >
-                @csrf
-                <flux:button type="submit" size="sm" variant="danger" icon="arrow-path">
-                    {{ __('Reset demo') }}
-                </flux:button>
-            </form>
-        @endif
     </div>
 
     @if (session('success') || session('error'))
