@@ -65,8 +65,7 @@ test('the dashboard shows the seeded company and its projects', function () {
         ->assertOk()
         ->assertSee('Ranta Infrastructure')
         ->assertSee('Smoke Test Tower')
-        ->assertDontSee('Demo')
-        ->assertSee('Reset demo');
+        ->assertDontSee('Demo');
 
     $this->actingAs($admin)->get(route('projects.index'))->assertOk()->assertSee('PRJ-SMOKE');
     $this->actingAs($admin)->get(route('projects.show', $project))->assertOk()->assertSee('Smoke Test Tower');

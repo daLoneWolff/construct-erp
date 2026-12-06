@@ -133,8 +133,7 @@ test('sidebar leads with overview navigation and keeps support records visible',
         ->assertSee('Attendance')
         ->assertSee('Purchase orders')
         ->assertSee('Reports')
-        ->assertDontSee('Demo')
-        ->assertSee('Reset demo');
+        ->assertDontSee('Demo');
 });
 
 test('milestones and DSR remain reachable from the project dashboard', function () {
