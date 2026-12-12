@@ -2,13 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([
-    'auth',
-    'verified',
-    'resolve-company',
-    'company.access',
-    'role:admin',
-])->group(function () {
+$settingsMiddleware = ['auth'];
+
+if (config('fortify.require_email_verification')) {
+    $settingsMiddleware[] = 'verified';
+}
+
+$settingsMiddleware[] = 'resolve-company';
+$settingsMiddleware[] = 'company.access';
+$settingsMiddleware[] = 'role:admin';
+
+Route::middleware($settingsMiddleware)->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::livewire('settings/profile', 'pages::settings.profile')->name('profile.edit');
