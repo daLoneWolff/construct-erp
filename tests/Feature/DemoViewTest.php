@@ -18,6 +18,22 @@ test('guest can view demo workspace without password when demo is enabled', func
     $this->get(route('dashboard'))->assertOk();
 });
 
+test('demo view verifies the demo user if needed', function () {
+    $this->seed(DemoResetSeeder::class);
+    config(['demo.reset_enabled' => true]);
+
+    $demoUser = User::query()->where('email', 'admin@ranta.test')->firstOrFail();
+    $demoUser->forceFill(['email_verified_at' => null])->save();
+
+    $this->post(route('demo.view'))
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $demoUser->refresh();
+    $this->assertAuthenticatedAs($demoUser);
+    expect($demoUser->email_verified_at)->not->toBeNull();
+    $this->get(route('dashboard'))->assertOk();
+});
+
 test('demo view is unavailable when demo mode is disabled', function () {
     $this->seed(DemoResetSeeder::class);
     config(['demo.reset_enabled' => false]);

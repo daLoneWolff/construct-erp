@@ -43,8 +43,18 @@ class DemoController extends Controller
 
         abort_unless($user instanceof User, 404);
 
+        $updates = [];
+
         if ($user->current_company_id !== $company->id) {
-            $user->forceFill(['current_company_id' => $company->id])->save();
+            $updates['current_company_id'] = $company->id;
+        }
+
+        if ($user->email_verified_at === null) {
+            $updates['email_verified_at'] = now();
+        }
+
+        if ($updates !== []) {
+            $user->forceFill($updates)->save();
         }
 
         Auth::login($user);

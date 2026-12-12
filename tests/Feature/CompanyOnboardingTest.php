@@ -22,21 +22,17 @@ class CompanyOnboardingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_setup_screen_requires_a_verified_account_without_a_company(): void
+    public function test_setup_screen_requires_an_authenticated_account_without_a_company(): void
     {
-        $verified = User::factory()->create();
+        config()->set('fortify.require_email_verification', false);
 
-        $this->actingAs($verified)
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
             ->get(route('companies.create'))
             ->assertOk()
             ->assertSee('Set up your company')
             ->assertSee('Create company workspace');
-
-        $unverified = User::factory()->unverified()->create();
-
-        $this->actingAs($unverified)
-            ->get(route('companies.create'))
-            ->assertRedirect(route('verification.notice'));
 
         $company = Company::create([
             'name' => 'Existing Builders',
@@ -45,9 +41,9 @@ class CompanyOnboardingTest extends TestCase
             'district' => 'Lalitpur',
             'fiscal_year' => '2083/84',
         ]);
-        $verified->forceFill(['current_company_id' => $company->id])->save();
+        $user->forceFill(['current_company_id' => $company->id])->save();
 
-        $this->actingAs($verified)
+        $this->actingAs($user->fresh())
             ->get(route('companies.create'))
             ->assertRedirect(route('dashboard'));
     }

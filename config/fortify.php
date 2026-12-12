@@ -160,10 +160,23 @@ return [
     |
     */
 
-    'features' => [
+    'features' => array_values(array_filter([
         Features::registration(),
-        Features::emailVerification(),
-        Features::resetPasswords(),
-    ],
+        env('AUTH_REQUIRE_EMAIL_VERIFICATION', false) ? Features::emailVerification() : null,
+        env('AUTH_REQUIRE_PASSWORD_RESET', false) ? Features::resetPasswords() : null,
+    ])),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Auth Options
+    |--------------------------------------------------------------------------
+    |
+    | Email verification and password reset require working mail delivery.
+    | Keep them off by default until mail is configured for the environment.
+    |
+    */
+
+    'require_email_verification' => (bool) env('AUTH_REQUIRE_EMAIL_VERIFICATION', false),
+    'require_password_reset' => (bool) env('AUTH_REQUIRE_PASSWORD_RESET', false),
 
 ];

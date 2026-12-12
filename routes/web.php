@@ -114,7 +114,13 @@ Route::middleware('guest')->group(function () {
 |
 */
 
-Route::middleware(['auth', 'verified'])->group(function () {
+$authMiddleware = ['auth'];
+
+if (config('fortify.require_email_verification')) {
+    $authMiddleware[] = 'verified';
+}
+
+Route::middleware($authMiddleware)->group(function () {
     Route::livewire('companies/create', CompanyCreate::class)->name('companies.create');
 });
 
@@ -129,12 +135,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 |
 */
 
-Route::middleware([
-    'auth',
-    'verified',
-    'resolve-company',
-    'company.access',
-])->group(function () {
+$appMiddleware = ['auth'];
+
+if (config('fortify.require_email_verification')) {
+    $appMiddleware[] = 'verified';
+}
+
+$appMiddleware[] = 'resolve-company';
+$appMiddleware[] = 'company.access';
+
+Route::middleware($appMiddleware)->group(function () {
     Route::get('/', DashboardIndex::class)->middleware('role:admin,contractor')->name('dashboard');
 
     Route::middleware('role:admin')->group(function () {

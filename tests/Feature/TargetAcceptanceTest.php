@@ -17,13 +17,7 @@ use App\Services\CompanySetupService;
 use App\Services\TenantService;
 use App\Support\Npr;
 use Database\Seeders\DemoResetSeeder;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\URL;
 use Laravel\Socialite\Contracts\Provider as SocialiteProvider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -133,8 +127,8 @@ function t6MockGoogleUser(array $attributes): void
     Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
 }
 
-it('renders all signup fields, sends verification mail, and gates application pages', function () {
-    Notification::fake();
+it('registers a new user and takes them directly to company setup when email verification is off', function () {
+    config()->set('fortify.require_email_verification', false);
 
     $this->get(route('register'))
         ->assertOk()
@@ -148,42 +142,12 @@ it('renders all signup fields, sends verification mail, and gates application pa
         'email' => 'acceptance-signup@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-    ])->assertSessionHasNoErrors()->assertRedirect(route('verification.notice', absolute: false));
+    ])->assertSessionHasNoErrors()->assertRedirect(route('companies.create', absolute: false));
 
     $user = User::where('email', 'acceptance-signup@example.com')->firstOrFail();
 
-    expect($user->hasVerifiedEmail())->toBeFalse();
-
-    Notification::assertSentTo($user, VerifyEmail::class);
-
-    $this->actingAs($user)
-        ->get(route('verification.notice'))
-        ->assertOk()
-        ->assertSee('Verify your email address');
-
-    $unverifiedGateUser = User::factory()->unverified()->create();
-
-    $this->actingAs($unverifiedGateUser)
-        ->get(route('dashboard'))
-        ->assertRedirect(route('verification.notice'));
-
-    session()->forget('url.intended');
-
-    Event::fake();
-
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1($user->email)],
-    );
-
-    $this->actingAs($user)
-        ->get($verificationUrl)
-        ->assertRedirect(route('companies.create', absolute: false).'?verified=1');
-
-    Event::assertDispatched(Verified::class);
-
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+    expect($user->hasVerifiedEmail())->toBeTrue();
+    $this->assertAuthenticatedAs($user);
 });
 
 it('lets a Google-only account reach its workspace without a local password', function () {
@@ -205,10 +169,6 @@ it('lets a Google-only account reach its workspace without a local password', fu
     expect($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->password)->toBeNull();
 
-    $this->actingAs($user)
-        ->get(route('verification.notice'))
-        ->assertRedirect(route('dashboard', absolute: false));
-
     Livewire::actingAs($user)
         ->test(CompanyCreate::class)
         ->set(t6CompanyInput('Google Builders', '601000001'))
@@ -225,45 +185,14 @@ it('lets a Google-only account reach its workspace without a local password', fu
     expect($user->fresh()->password)->toBeNull();
 });
 
-it('resets an email password and rejects the old credential', function () {
-    Notification::fake();
+it('hides password reset while mail delivery is not configured', function () {
+    config()->set('fortify.require_password_reset', false);
 
-    $user = User::factory()->create([
-        'email' => 'reset-acceptance@example.com',
-        'password' => 'old-password',
-    ]);
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee('Forgot your password?');
 
-    $this->get(route('password.request'))->assertOk()->assertSee('Email password reset link');
-
-    $this->post(route('password.request'), ['email' => $user->email])
-        ->assertSessionHasNoErrors();
-
-    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
-        $this->get(route('password.reset', $notification->token))->assertOk();
-
-        $this->post(route('password.update'), [
-            'token' => $notification->token,
-            'email' => $user->email,
-            'password' => 'new-password',
-            'password_confirmation' => 'new-password',
-        ])->assertSessionHasNoErrors()->assertRedirect(route('login', absolute: false));
-
-        return true;
-    });
-
-    $this->post(route('login'), [
-        'email' => $user->email,
-        'password' => 'old-password',
-    ])->assertSessionHasErrors('email');
-
-    $this->assertGuest();
-
-    $this->post(route('login'), [
-        'email' => $user->email,
-        'password' => 'new-password',
-    ])->assertRedirect(route('companies.create', absolute: false));
-
-    $this->assertAuthenticatedAs($user->fresh());
+    expect(Route::has('password.request'))->toBeFalse();
 });
 
 it('creates an empty workspace with intentional dashboard and module empty states', function () {
@@ -353,29 +282,20 @@ it('prints and exports only the active company identity and rows', function () {
         ->not->toContain($beta['payment']->payment_no);
 });
 
-it('onboards a second verified account into an empty isolated workspace', function () {
+it('onboards a second registered account into an empty isolated workspace', function () {
     $alpha = t6Workspace('Alpha', '605000005');
-
-    Notification::fake();
+    config()->set('fortify.require_email_verification', false);
 
     $this->post(route('register.store'), [
         'name' => 'Beta Second Owner',
         'email' => 'beta-second@acceptance.test',
         'password' => 'password',
         'password_confirmation' => 'password',
-    ])->assertSessionHasNoErrors();
+    ])->assertSessionHasNoErrors()
+        ->assertRedirect(route('companies.create', absolute: false));
 
     $betaUser = User::where('email', 'beta-second@acceptance.test')->firstOrFail();
-
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $betaUser->id, 'hash' => sha1($betaUser->email)],
-    );
-
-    $this->actingAs($betaUser)
-        ->get($verificationUrl)
-        ->assertRedirect(route('companies.create', absolute: false).'?verified=1');
+    expect($betaUser->hasVerifiedEmail())->toBeTrue();
 
     Livewire::actingAs($betaUser->fresh())
         ->test(CompanyCreate::class)

@@ -39,6 +39,7 @@ class CreateNewUser implements CreatesNewUsers
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],
+            'email_verified_at' => config('fortify.require_email_verification') ? null : now(),
             'password' => Hash::make($input['password']),
             'role' => Role::Admin,
         ]);

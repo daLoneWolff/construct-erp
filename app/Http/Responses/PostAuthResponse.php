@@ -19,7 +19,7 @@ class PostAuthResponse implements LoginResponseContract, RegisterResponseContrac
     {
         $user = $request->user();
 
-        if ($user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
+        if (config('fortify.require_email_verification') && $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
             return redirect()->route('verification.notice');
         }
 

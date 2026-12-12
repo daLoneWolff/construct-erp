@@ -26,6 +26,8 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        config()->set('fortify.require_email_verification', false);
+
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
@@ -34,9 +36,9 @@ class RegistrationTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('verification.notice', absolute: false));
+            ->assertRedirect(route('companies.create', absolute: false));
 
         $this->assertAuthenticated();
-        $this->assertNull(auth()->user()->email_verified_at);
+        $this->assertNotNull(auth()->user()->email_verified_at);
     }
 }
